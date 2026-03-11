@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Item;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ItemController extends Controller
 {
@@ -12,7 +13,11 @@ class ItemController extends Controller
         $query = Item::where('user_id', auth()->id());
 
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('item_code', 'like', "%{$s}%");
+            });
         }
 
         $items = $query->latest()->paginate(10)->withQueryString();
@@ -29,13 +34,18 @@ class ItemController extends Controller
     {
         $request->validate([
             'name'        => 'required|string|max:255',
+            'item_code'   => ['nullable', 'string', 'max:50', Rule::unique('items')->where('user_id', auth()->id())],
             'price'       => 'required|numeric|min:0',
             'stock'       => 'required|integer|min:0',
             'description' => 'nullable|string',
         ]);
 
+        // Auto-generate item code jika kosong
+        $itemCode = $request->item_code ?: $this->generateItemCode();
+
         Item::create([
             'user_id'     => auth()->id(),
+            'item_code'   => $itemCode,
             'name'        => $request->name,
             'price'       => $request->price,
             'stock'       => $request->stock,
@@ -57,12 +67,19 @@ class ItemController extends Controller
 
         $request->validate([
             'name'        => 'required|string|max:255',
+            'item_code'   => ['nullable', 'string', 'max:50', Rule::unique('items')->where('user_id', auth()->id())->ignore($item->id)],
             'price'       => 'required|numeric|min:0',
             'stock'       => 'required|integer|min:0',
             'description' => 'nullable|string',
         ]);
 
-        $item->update($request->only('name', 'price', 'stock', 'description'));
+        $item->update([
+            'item_code'   => $request->item_code ?: $item->item_code,
+            'name'        => $request->name,
+            'price'       => $request->price,
+            'stock'       => $request->stock,
+            'description' => $request->description,
+        ]);
 
         return redirect()->route('items.index')->with('success', 'Item berhasil diperbarui!');
     }
@@ -72,6 +89,15 @@ class ItemController extends Controller
         abort_if($item->user_id !== auth()->id(), 403);
         $item->delete();
 
-        return redirect()->route('items.index')->with('success', 'Item berhasil dihapus!');
+        return redirect()->route('items.index')->with('success', 'Item berhasil dihapus!');;
+    }
+
+    private function generateItemCode(): string
+    {
+        do {
+            $code = 'ITM-' . str_pad(random_int(1, 99999), 5, '0', STR_PAD_LEFT);
+        } while (Item::where('item_code', $code)->where('user_id', auth()->id())->exists());
+
+        return $code;
     }
 }

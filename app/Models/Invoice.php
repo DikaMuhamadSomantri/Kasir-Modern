@@ -14,10 +14,14 @@ class Invoice extends Model
         'transaction_id',
         'invoice_number',
         'total',
+        'cash_received',
+        'change_amount',
     ];
 
     protected $casts = [
-        'total' => 'decimal:2',
+        'total'         => 'decimal:2',
+        'cash_received' => 'decimal:2',
+        'change_amount' => 'decimal:2',
     ];
 
     public function user()

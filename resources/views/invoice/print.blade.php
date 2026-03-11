@@ -24,10 +24,16 @@
         tbody td { padding: 10px 14px; border-bottom: 1px solid #eee; }
         .text-right { text-align: right; }
         .text-center { text-align: center; }
-        .total-section { background: #f8f7ff; border: 1px solid #e0ddff; border-radius: 8px; padding: 16px 20px; text-align: right; margin-bottom: 30px; }
+        .total-section { background: #f8f7ff; border: 1px solid #e0ddff; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+        .total-row { display: flex; justify-content: space-between; align-items: center; }
+        .total-row + .total-row { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e0ddff; }
         .total-label { font-size: 12px; color: #777; }
         .total-amount { font-size: 22px; font-weight: bold; color: #11998e; margin-top: 4px; }
-        .stamp { display: inline-block; border: 2px solid #11998e; color: #11998e; padding: 6px 20px; border-radius: 6px; font-weight: bold; font-size: 14px; letter-spacing: 1px; margin-bottom: 30px; }
+        .pay-label { font-size: 12px; color: #777; }
+        .pay-amount { font-size: 15px; font-weight: bold; color: #333; }
+        .change-label { font-size: 12px; color: #777; }
+        .change-amount { font-size: 15px; font-weight: bold; color: #764ba2; }
+        .stamp { display: inline-block; border: 2px solid #11998e; color: #11998e; padding: 6px 20px; border-radius: 6px; font-weight: bold; font-size: 14px; letter-spacing: 1px; margin-bottom: 20px; }
         .footer { text-align: center; color: #aaa; font-size: 11px; border-top: 1px solid #eee; padding-top: 16px; }
         @media print {
             .no-print { display: none; }
@@ -87,8 +93,20 @@
     </table>
 
     <div class="total-section">
-        <div class="total-label">TOTAL PEMBAYARAN</div>
-        <div class="total-amount">Rp {{ number_format($invoice->total, 0, ',', '.') }}</div>
+        <div class="total-row">
+            <div class="total-label">TOTAL PEMBAYARAN</div>
+            <div class="total-amount">Rp {{ number_format($invoice->total, 0, ',', '.') }}</div>
+        </div>
+        @if($invoice->cash_received)
+        <div class="total-row">
+            <div class="pay-label">Jumlah Bayar</div>
+            <div class="pay-amount">Rp {{ number_format($invoice->cash_received, 0, ',', '.') }}</div>
+        </div>
+        <div class="total-row">
+            <div class="change-label">💰 Kembalian</div>
+            <div class="change-amount">Rp {{ number_format($invoice->change_amount, 0, ',', '.') }}</div>
+        </div>
+        @endif
     </div>
 
     <div class="text-center" style="margin-bottom:20px;">

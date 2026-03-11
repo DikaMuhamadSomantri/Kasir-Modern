@@ -21,8 +21,8 @@ Route::get('/', [LandingController::class, 'index'])->name('landing');
 // -- Auth routes from Breeze --
 require __DIR__ . '/auth.php';
 
-// Protected routes (auth middleware)
-Route::middleware('auth')->group(function () {
+// Protected routes (auth + email verified)
+Route::middleware(['auth', 'verified'])->group(function () {
 
     // Profile (Breeze default)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

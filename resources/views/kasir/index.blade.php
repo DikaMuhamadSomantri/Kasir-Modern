@@ -6,6 +6,65 @@
 
 @section('content')
 
+<style>
+    /* ---- Animations ---- */
+    @keyframes fadeSlideIn {
+        from { opacity: 0; transform: translateY(8px) scale(0.97); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes modalIn {
+        from { opacity: 0; transform: scale(0.91) translateY(24px); }
+        to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes backdropIn {
+        from { opacity: 0; }
+        to   { opacity: 1; }
+    }
+    .item-card {
+        transition: transform 0.18s cubic-bezier(.4,0,.2,1),
+                    box-shadow 0.18s ease,
+                    border-color 0.18s ease,
+                    background 0.18s ease;
+    }
+    .item-card:hover {
+        transform: translateY(-2px) scale(1.01);
+        box-shadow: 0 8px 24px rgba(102,126,234,0.13);
+        border-color: #a78bfa !important;
+        background: linear-gradient(135deg, #faf5ff, #f5f3ff) !important;
+    }
+    .item-card:hover .add-btn {
+        transform: scale(1.12) rotate(5deg);
+        box-shadow: 0 4px 16px rgba(102,126,234,0.35);
+    }
+    .add-btn { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .result-enter { animation: fadeSlideIn 0.22s ease both; }
+    .modal-card { animation: modalIn 0.25s cubic-bezier(.4,0,.2,1) both; }
+    .modal-backdrop { animation: backdropIn 0.2s ease both; }
+    .cart-item-row { transition: background 0.15s ease; }
+    .cart-item-row:hover { background: #f5f3ff; }
+    .qty-btn { transition: transform 0.12s ease, background 0.12s ease; }
+    .qty-btn:hover { transform: scale(1.18); }
+    .code-chip {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 5px;
+        background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+        color: #6d28d9;
+        font-family: ui-monospace, monospace;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        border: 1px solid #c4b5fd;
+    }
+    .checkout-btn-glow:not(:disabled):hover {
+        box-shadow: 0 6px 20px rgba(17,153,142,0.4);
+        transform: translateY(-1px) scale(1.01);
+    }
+    .checkout-btn-glow { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .quick-amt-btn { transition: all 0.15s ease; }
+    .quick-amt-btn:hover { transform: scale(1.05); }
+</style>
+
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
     <!-- Left: Live Item Search -->
@@ -14,16 +73,16 @@
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
             <h3 class="text-base font-bold text-gray-800 mb-4">
                 <i class="fas fa-search text-purple-500 mr-2"></i>Cari Item
-                <span class="text-xs font-normal text-gray-400 ml-2">— ketik untuk mencari secara langsung</span>
+                <span class="text-xs font-normal text-gray-400 ml-2">— ketik nama atau kode item</span>
             </h3>
             <div class="relative">
-                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none"></i>
+                <i class="fas fa-barcode absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none"></i>
                 <input id="liveSearch" type="text" autocomplete="off"
-                       placeholder="Ketik nama item... (pencarian otomatis)"
+                       placeholder="Nama item atau kode (contoh: ITM-00001)..."
                        class="w-full pl-11 pr-10 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-300 text-sm">
                 <!-- Clear button -->
                 <button id="clearSearch" onclick="clearSearch()"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 hidden">
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-gray-500 hidden transition">
                     <i class="fas fa-times-circle"></i>
                 </button>
                 <!-- Spinner -->
@@ -41,9 +100,9 @@
             <div id="resultsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <!-- Initial state -->
                 <div id="initialState" class="col-span-2 py-10 text-center text-gray-400">
-                    <i class="fas fa-search text-5xl block mb-3 text-gray-200"></i>
+                    <i class="fas fa-barcode text-5xl block mb-3 text-gray-200"></i>
                     <p class="font-medium">Ketik untuk mencari item</p>
-                    <p class="text-xs mt-1">Hasil akan muncul secara langsung</p>
+                    <p class="text-xs mt-1">Cari berdasarkan nama atau kode item</p>
                 </div>
             </div>
         </div>
@@ -52,7 +111,8 @@
     <!-- Right: Cart -->
     <div class="xl:col-span-1">
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 sticky top-6">
-            <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+            <div class="p-5 border-b border-gray-100 flex items-center justify-between"
+                 style="background:linear-gradient(135deg,#667eea08,#764ba210);border-radius:1rem 1rem 0 0;">
                 <h3 class="text-base font-bold text-gray-800">
                     <i class="fas fa-shopping-cart text-purple-500 mr-2"></i>Keranjang
                 </h3>
@@ -60,7 +120,7 @@
             </div>
 
             <!-- Cart Items -->
-            <div id="cartItems" class="p-4 min-h-48 max-h-72 overflow-y-auto space-y-3">
+            <div id="cartItems" class="p-4 min-h-48 max-h-72 overflow-y-auto space-y-2">
                 <div id="cartEmpty" class="py-10 text-center text-gray-400">
                     <i class="fas fa-shopping-cart text-3xl block mb-2 text-gray-200"></i>
                     <p class="text-sm">Keranjang masih kosong</p>
@@ -75,7 +135,7 @@
                 </div>
                 <div class="space-y-2">
                     <button id="checkoutBtn" onclick="openPaymentModal()" disabled
-                            class="w-full py-3 rounded-xl text-white font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                            class="checkout-btn-glow w-full py-3 rounded-xl text-white font-bold disabled:opacity-40 disabled:cursor-not-allowed"
                             style="background:linear-gradient(135deg,#11998e,#38ef7d)">
                         <i class="fas fa-cash-register mr-2"></i>Proses Bayar
                     </button>
@@ -90,12 +150,12 @@
 </div>
 
 <!-- =================== PAYMENT MODAL =================== -->
-<div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center">
+<div id="paymentModal" class="fixed inset-0 z-50 hidden items-center justify-center" style="padding:16px">
     <!-- Backdrop -->
-    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closePaymentModal()"></div>
+    <div class="modal-backdrop absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closePaymentModal()"></div>
 
     <!-- Modal Card -->
-    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+    <div class="modal-card relative bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden" style="max-height:90vh;overflow-y:auto">
         <!-- Modal Header -->
         <div class="p-6 border-b border-gray-100" style="background:linear-gradient(135deg,#667eea12,#764ba218)">
             <div class="flex items-center justify-between">
@@ -103,7 +163,7 @@
                     <h2 class="text-lg font-extrabold text-gray-900">Konfirmasi Pembayaran</h2>
                     <p class="text-sm text-gray-400">Masukkan jumlah uang yang diterima</p>
                 </div>
-                <button onclick="closePaymentModal()" class="w-8 h-8 rounded-xl bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center transition">
+                <button onclick="closePaymentModal()" class="w-8 h-8 rounded-xl bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center transition hover:rotate-90" style="transition:all 0.2s ease">
                     <i class="fas fa-times text-sm"></i>
                 </button>
             </div>
@@ -127,7 +187,7 @@
                 </label>
                 <input id="cashInput" type="number" min="0" step="1000"
                        oninput="calcChange()"
-                       class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:outline-none focus:border-purple-400 text-lg font-bold text-gray-800"
+                       class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:outline-none focus:border-purple-400 text-lg font-bold text-gray-800 transition"
                        placeholder="0">
                 <!-- Quick amount buttons -->
                 <div id="quickAmounts" class="flex flex-wrap gap-2 mt-2"></div>
@@ -148,8 +208,9 @@
             <form id="checkoutForm" method="POST" action="{{ route('kasir.store') }}">
                 @csrf
                 <div id="cartInputs"></div>
+                <input type="hidden" id="cashReceivedInput" name="cash_received" value="0">
                 <button id="confirmPayBtn" type="submit" disabled
-                        class="w-full py-3.5 rounded-xl text-white font-extrabold text-base disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                        class="w-full py-3.5 rounded-xl text-white font-extrabold text-base disabled:opacity-40 disabled:cursor-not-allowed transition-all checkout-btn-glow"
                         style="background:linear-gradient(135deg,#11998e,#38ef7d)">
                     <i class="fas fa-check-circle mr-2"></i>Bayar Sekarang
                 </button>
@@ -181,7 +242,6 @@ const spinner         = document.getElementById('searchSpinner');
 const resultsGrid     = document.getElementById('resultsGrid');
 const resultsHeader   = document.getElementById('resultsHeader');
 const resultCount     = document.getElementById('resultCount');
-const initialState    = document.getElementById('initialState');
 
 liveSearchInput.addEventListener('input', function () {
     const q = this.value.trim();
@@ -190,13 +250,14 @@ liveSearchInput.addEventListener('input', function () {
 
     if (!q) {
         showInitialState();
+        fetchItems('');
         return;
     }
 
     spinner.classList.remove('hidden');
     clearBtn.classList.add('hidden');
 
-    searchDebounceTimer = setTimeout(() => fetchItems(q), 300);
+    searchDebounceTimer = setTimeout(() => fetchItems(q), 280);
 });
 
 function clearDebounce() {
@@ -207,13 +268,14 @@ function clearSearch() {
     liveSearchInput.value = '';
     clearBtn.classList.add('hidden');
     showInitialState();
+    fetchItems('');
     liveSearchInput.focus();
 }
 
 function showInitialState() {
     spinner.classList.add('hidden');
     resultsHeader.classList.add('hidden');
-    resultsGrid.innerHTML = '<div id="initialState" class="col-span-2 py-10 text-center text-gray-400"><i class="fas fa-search text-5xl block mb-3 text-gray-200"></i><p class="font-medium">Ketik untuk mencari item</p><p class="text-xs mt-1">Hasil akan muncul secara langsung</p></div>';
+    resultsGrid.innerHTML = '<div class="col-span-2 py-10 text-center text-gray-400"><i class="fas fa-barcode text-5xl block mb-3 text-gray-200"></i><p class="font-medium">Ketik untuk mencari item</p><p class="text-xs mt-1">Cari berdasarkan nama atau kode item</p></div>';
 }
 
 async function fetchItems(q) {
@@ -240,19 +302,24 @@ function renderSearchResults(items, q) {
     if (items.length === 0) {
         resultsGrid.innerHTML = `<div class="col-span-2 py-10 text-center text-gray-400">
             <i class="fas fa-box-open text-5xl block mb-3 text-gray-200"></i>
-            <p class="font-medium">Tidak ada item ditemukan untuk "<strong>${esc(q)}</strong>"</p>
+            <p class="font-medium">Tidak ada item ditemukan${q ? ` untuk "<strong>${esc(q)}</strong>"` : ''}</p>
             <p class="text-xs mt-1">Coba kata kunci yang berbeda</p>
         </div>`;
         return;
     }
 
-    resultsGrid.innerHTML = items.map(item => {
-        const inCart = cart[item.id] ? cart[item.id].qty : 0;
+    resultsGrid.innerHTML = items.map((item, idx) => {
+        const inCart    = cart[item.id] ? cart[item.id].qty : 0;
         const remaining = item.stock - inCart;
+        const codeHtml  = item.item_code
+            ? `<span class="code-chip">${esc(item.item_code)}</span> `
+            : '';
         return `
-        <div class="flex items-center justify-between p-4 rounded-xl border border-gray-100 hover:border-purple-200 hover:bg-purple-50 transition group">
+        <div class="item-card result-enter flex items-center justify-between p-4 rounded-xl border border-gray-100 cursor-pointer group"
+             style="animation-delay:${idx * 30}ms">
             <div class="flex-1 min-w-0">
-                <p class="font-semibold text-gray-800 truncate">${esc(item.name)}</p>
+                <div class="flex items-center gap-1.5 mb-0.5">${codeHtml}</div>
+                <p class="font-semibold text-gray-800 truncate text-sm">${esc(item.name)}</p>
                 <p class="text-sm text-green-600 font-medium">Rp ${fmt(item.price)}</p>
                 <p class="text-xs ${remaining <= 5 ? 'text-yellow-600 font-medium' : 'text-gray-400'}">
                     Stok: ${remaining} unit${inCart > 0 ? ` <span class="text-purple-500">(${inCart} di keranjang)</span>` : ''}
@@ -260,7 +327,7 @@ function renderSearchResults(items, q) {
             </div>
             <button onclick="addToCart(${item.id}, '${esc(item.name).replace(/'/g, "\\'")}', ${item.price}, ${item.stock})"
                     ${remaining <= 0 ? 'disabled' : ''}
-                    class="ml-3 w-9 h-9 rounded-xl text-white flex items-center justify-center flex-shrink-0 hover:shadow-md transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    class="add-btn ml-3 w-9 h-9 rounded-xl text-white flex items-center justify-center flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
                     style="background:linear-gradient(135deg,#667eea,#764ba2)">
                 <i class="fas fa-plus text-sm"></i>
             </button>
@@ -282,9 +349,8 @@ function addToCart(id, name, price, maxStock) {
         cart[id] = { id, name, price, qty: 1, maxStock };
     }
     renderCart();
-    // Refresh search results to update "in cart" badge
     const q = liveSearchInput.value.trim();
-    if (q) fetchItems(q);
+    fetchItems(q);
 }
 
 function updateQty(id, qty) {
@@ -295,29 +361,29 @@ function updateQty(id, qty) {
     }
     renderCart();
     const q = liveSearchInput.value.trim();
-    if (q) fetchItems(q);
+    fetchItems(q);
 }
 
 function removeFromCart(id) {
     delete cart[id];
     renderCart();
     const q = liveSearchInput.value.trim();
-    if (q) fetchItems(q);
+    fetchItems(q);
 }
 
 function clearCart() {
     cart = {};
     renderCart();
     const q = liveSearchInput.value.trim();
-    if (q) fetchItems(q);
+    fetchItems(q);
 }
 
 function renderCart() {
     const items = Object.values(cart);
-    const emptyEl = document.getElementById('cartEmpty');
-    const badgeEl = document.getElementById('cartBadge');
+    const emptyEl     = document.getElementById('cartEmpty');
+    const badgeEl     = document.getElementById('cartBadge');
     const checkoutBtn = document.getElementById('checkoutBtn');
-    const clearBtn2 = document.getElementById('clearCartBtn');
+    const clearBtn2   = document.getElementById('clearCartBtn');
 
     cartTotal = items.reduce((s, i) => s + i.price * i.qty, 0);
 
@@ -344,18 +410,18 @@ function renderCart() {
     badgeEl.textContent = items.reduce((s, i) => s + i.qty, 0);
 
     document.getElementById('cartItems').innerHTML = items.map(item => `
-        <div class="flex items-start gap-3 p-3 rounded-xl bg-gray-50">
+        <div class="cart-item-row flex items-start gap-3 p-3 rounded-xl bg-gray-50">
             <div class="flex-1 min-w-0">
                 <p class="text-sm font-semibold text-gray-800 truncate">${esc(item.name)}</p>
                 <p class="text-xs text-green-600">Rp ${fmt(item.price)} × ${item.qty} = <strong>Rp ${fmt(item.price * item.qty)}</strong></p>
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
-                <button onclick="updateQty(${item.id}, ${item.qty - 1})" class="w-6 h-6 rounded-lg bg-gray-200 text-gray-600 text-xs hover:bg-red-100 hover:text-red-600 transition">-</button>
+                <button onclick="updateQty(${item.id}, ${item.qty - 1})" class="qty-btn w-6 h-6 rounded-lg bg-gray-200 text-gray-600 text-xs hover:bg-red-100 hover:text-red-600">-</button>
                 <input type="number" value="${item.qty}" min="1" max="${item.maxStock}"
                        onchange="updateQty(${item.id}, this.value)"
                        class="w-9 text-center text-sm font-bold border border-gray-200 rounded-lg outline-none bg-white py-0.5">
-                <button onclick="updateQty(${item.id}, ${item.qty + 1})" class="w-6 h-6 rounded-lg bg-gray-200 text-gray-600 text-xs hover:bg-green-100 hover:text-green-600 transition">+</button>
-                <button onclick="removeFromCart(${item.id})" class="ml-1 text-red-400 hover:text-red-600 transition">
+                <button onclick="updateQty(${item.id}, ${item.qty + 1})" class="qty-btn w-6 h-6 rounded-lg bg-gray-200 text-gray-600 text-xs hover:bg-green-100 hover:text-green-600">+</button>
+                <button onclick="removeFromCart(${item.id})" class="ml-1 text-red-400 hover:text-red-600 transition hover:scale-110">
                     <i class="fas fa-times text-xs"></i>
                 </button>
             </div>
@@ -369,7 +435,6 @@ function renderCart() {
 function openPaymentModal() {
     if (Object.values(cart).length === 0) return;
 
-    // Populate modal item list
     const items = Object.values(cart);
     document.getElementById('modalItemList').innerHTML = items.map(item => `
         <div class="flex justify-between text-sm">
@@ -380,20 +445,18 @@ function openPaymentModal() {
 
     document.getElementById('modalTotal').textContent = 'Rp ' + fmt(cartTotal);
 
-    // Generate quick amount buttons (round up to nice numbers)
     generateQuickAmounts(cartTotal);
 
-    // Reset cash input and change
     document.getElementById('cashInput').value = '';
+    document.getElementById('cashReceivedInput').value = 0;
     calcChange();
 
-    // Show modal
     const modal = document.getElementById('paymentModal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
 
-    setTimeout(() => document.getElementById('cashInput').focus(), 100);
+    setTimeout(() => document.getElementById('cashInput').focus(), 120);
 }
 
 function closePaymentModal() {
@@ -404,7 +467,6 @@ function closePaymentModal() {
 }
 
 function generateQuickAmounts(total) {
-    // Generate 4 quick-pay amounts: exact, and round-ups
     const bases = [1000, 2000, 5000, 10000, 20000, 50000, 100000];
     const amounts = new Set([total]);
     for (const base of bases) {
@@ -414,7 +476,7 @@ function generateQuickAmounts(total) {
 
     document.getElementById('quickAmounts').innerHTML = [...amounts].slice(0, 5).map(a => `
         <button type="button" onclick="setQuickAmount(${a})"
-                class="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:border-purple-400 hover:bg-purple-50 hover:text-purple-700 transition">
+                class="quick-amt-btn px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-700 hover:border-purple-400 hover:bg-purple-50 hover:text-purple-700">
             Rp ${fmt(a)}
         </button>
     `).join('');
@@ -426,33 +488,36 @@ function setQuickAmount(amount) {
 }
 
 function calcChange() {
-    const cashRaw = parseFloat(document.getElementById('cashInput').value) || 0;
-    const change = cashRaw - cartTotal;
-    const changeEl = document.getElementById('changeAmount');
-    const noteEl = document.getElementById('changeNote');
+    const cashRaw       = parseFloat(document.getElementById('cashInput').value) || 0;
+    const change        = cashRaw - cartTotal;
+    const changeEl      = document.getElementById('changeAmount');
+    const noteEl        = document.getElementById('changeNote');
     const changeSection = document.getElementById('changeSection');
-    const confirmBtn = document.getElementById('confirmPayBtn');
+    const confirmBtn    = document.getElementById('confirmPayBtn');
+    const cashInput     = document.getElementById('cashReceivedInput');
+
+    cashInput.value = cashRaw;
 
     if (cashRaw === 0) {
         changeEl.textContent = 'Rp 0';
-        noteEl.textContent = 'Masukkan jumlah bayar terlebih dahulu';
+        noteEl.textContent   = 'Masukkan jumlah bayar terlebih dahulu';
         changeSection.style.background = 'linear-gradient(135deg,#f9f9f9,#f3f4f6)';
-        changeEl.className = 'text-2xl font-extrabold text-gray-400';
+        changeEl.className  = 'text-2xl font-extrabold text-gray-400';
         confirmBtn.disabled = true;
         return;
     }
 
     if (change < 0) {
         changeEl.textContent = '- Rp ' + fmt(Math.abs(change));
-        noteEl.textContent = `Kurang Rp ${fmt(Math.abs(change))} lagi`;
+        noteEl.textContent   = `Kurang Rp ${fmt(Math.abs(change))} lagi`;
         changeSection.style.background = 'linear-gradient(135deg,#fff0f050,#fee2e250)';
-        changeEl.className = 'text-2xl font-extrabold text-red-500';
+        changeEl.className  = 'text-2xl font-extrabold text-red-500';
         confirmBtn.disabled = true;
     } else {
         changeEl.textContent = 'Rp ' + fmt(change);
-        noteEl.textContent = change === 0 ? 'Pembayaran pas, tidak ada kembalian' : `Kembalikan Rp ${fmt(change)} kepada pembeli`;
+        noteEl.textContent   = change === 0 ? 'Pembayaran pas, tidak ada kembalian' : `Kembalikan Rp ${fmt(change)} kepada pembeli`;
         changeSection.style.background = 'linear-gradient(135deg,#f0fdf450,#dcfce750)';
-        changeEl.className = 'text-2xl font-extrabold text-green-600';
+        changeEl.className  = 'text-2xl font-extrabold text-green-600';
         confirmBtn.disabled = false;
     }
 }
@@ -477,16 +542,17 @@ function esc(str) {
 
 function showToast(msg, type = 'info') {
     const t = document.createElement('div');
-    t.className = `fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl shadow-lg text-white text-sm font-semibold transition ${type === 'error' ? 'bg-red-500' : 'bg-purple-600'}`;
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;padding:12px 20px;border-radius:12px;color:white;font-size:14px;font-weight:600;animation:fadeSlideIn 0.2s ease;';
+    t.style.background = type === 'error' ? '#ef4444' : 'linear-gradient(135deg,#667eea,#764ba2)';
+    t.style.boxShadow  = '0 8px 24px rgba(0,0,0,0.15)';
     t.textContent = msg;
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 2500);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(8px)'; t.style.transition = 'all 0.2s ease'; setTimeout(() => t.remove(), 200); }, 2300);
 }
 
 // On load, show all items immediately
 window.addEventListener('DOMContentLoaded', () => {
     renderCart();
-    // Pre-load all items (no query)
     fetchItems('');
     liveSearchInput.addEventListener('focus', () => {
         if (!liveSearchInput.value.trim()) fetchItems('');

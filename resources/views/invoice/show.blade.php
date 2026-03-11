@@ -74,6 +74,16 @@
                         <td colspan="3" class="pt-4 text-right font-bold text-gray-700 pr-6">TOTAL</td>
                         <td class="pt-4 text-right text-xl font-extrabold text-green-600">Rp {{ number_format($invoice->total, 0, ',', '.') }}</td>
                     </tr>
+                    @if($invoice->cash_received)
+                    <tr>
+                        <td colspan="3" class="pt-2 text-right text-sm text-gray-500 pr-6">Jumlah Bayar</td>
+                        <td class="pt-2 text-right text-sm font-semibold text-gray-700">Rp {{ number_format($invoice->cash_received, 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="pt-1 text-right text-sm text-gray-500 pr-6">Kembalian</td>
+                        <td class="pt-1 text-right text-sm font-bold text-purple-600">Rp {{ number_format($invoice->change_amount, 0, ',', '.') }}</td>
+                    </tr>
+                    @endif
                 </tfoot>
             </table>
         </div>

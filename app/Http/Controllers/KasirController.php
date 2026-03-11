@@ -22,10 +22,13 @@ class KasirController extends Controller
 
         $items = Item::where('user_id', auth()->id())
             ->where('stock', '>', 0)
-            ->when($q, fn ($query) => $query->where('name', 'like', "%{$q}%"))
+            ->when($q, fn ($query) => $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('item_code', 'like', "%{$q}%");
+            }))
             ->orderBy('name')
             ->limit(20)
-            ->get(['id', 'name', 'price', 'stock']);
+            ->get(['id', 'item_code', 'name', 'price', 'stock']);
 
         return response()->json($items);
     }
@@ -33,9 +36,10 @@ class KasirController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'items'         => 'required|array|min:1',
-            'items.*.id'    => 'required|exists:items,id',
-            'items.*.qty'   => 'required|integer|min:1',
+            'items'              => 'required|array|min:1',
+            'items.*.id'         => 'required|exists:items,id',
+            'items.*.qty'        => 'required|integer|min:1',
+            'cash_received'      => 'required|numeric|min:0',
         ]);
 
         DB::beginTransaction();
@@ -64,6 +68,13 @@ class KasirController extends Controller
                 ];
             }
 
+            $cashReceived = (float) $request->cash_received;
+            if ($cashReceived < $totalPrice) {
+                DB::rollBack();
+                return back()->withErrors(['cash' => 'Jumlah bayar kurang dari total.']);
+            }
+            $changeAmount = $cashReceived - $totalPrice;
+
             // Create transaction
             $transaction = Transaction::create([
                 'user_id'     => auth()->id(),
@@ -88,6 +99,8 @@ class KasirController extends Controller
                 'transaction_id' => $transaction->id,
                 'invoice_number' => $invoiceNumber,
                 'total'          => $totalPrice,
+                'cash_received'  => $cashReceived,
+                'change_amount'  => $changeAmount,
             ]);
 
             DB::commit();

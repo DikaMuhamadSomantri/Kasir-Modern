@@ -14,6 +14,8 @@ return new class extends Migration
             $table->foreignId('transaction_id')->constrained()->onDelete('cascade');
             $table->string('invoice_number')->unique();
             $table->decimal('total', 15, 2);
+            $table->decimal('cash_received', 15, 2)->nullable();
+            $table->decimal('change_amount', 15, 2)->nullable();
             $table->timestamps();
         });
     }
